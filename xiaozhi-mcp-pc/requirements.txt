@@ -1,0 +1,4 @@
+fastmcp>=2.13
+websockets>=15.0
+python-dotenv>=1.0
+psutil>=6.0
