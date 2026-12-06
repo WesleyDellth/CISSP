@@ -12,6 +12,9 @@ Run it through bridge.py, which connects it to your xiaozhi.me MCP endpoint.
 import json
 import logging
 import os
+import re
+import urllib.parse
+import urllib.request
 import subprocess
 import sys
 import time
@@ -109,6 +112,76 @@ def open_website(url: str) -> dict:
     webbrowser.open(url)
     log.info("open website %s", url)
     return {"success": True, "opened": url}
+
+
+_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+       "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
+
+
+def _youtube_search(query: str, limit: int = 5) -> list:
+    """Return [{'id','title','channel'}] from YouTube search results, or [] on failure."""
+    url = "https://www.youtube.com/results?" + urllib.parse.urlencode({"search_query": query})
+    req = urllib.request.Request(url, headers={"User-Agent": _UA, "Accept-Language": "th,en;q=0.8"})
+    try:
+        page = urllib.request.urlopen(req, timeout=10).read().decode("utf-8", "replace")
+    except Exception as e:
+        log.warning("youtube search failed: %s", e)
+        return []
+    m = re.search(r"var ytInitialData\s*=\s*(\{.*?\});\s*</script>", page, re.S)
+    if not m:
+        return [{"id": v, "title": "", "channel": ""}
+                for v in dict.fromkeys(re.findall(r'"videoId":"([\w-]{11})"', page))][:limit]
+    found = []
+
+    def walk(node):
+        if len(found) >= limit:
+            return
+        if isinstance(node, dict):
+            vr = node.get("videoRenderer")
+            if isinstance(vr, dict) and vr.get("videoId"):
+                def text(k):
+                    t = vr.get(k) or {}
+                    return "".join(r.get("text", "") for r in t.get("runs", [])) or t.get("simpleText", "")
+                found.append({"id": vr["videoId"], "title": text("title"), "channel": text("ownerText")})
+                return
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    try:
+        walk(json.loads(m.group(1)))
+    except json.JSONDecodeError:
+        pass
+    return found
+
+
+@mcp.tool()
+def play_music(query: str) -> dict:
+    """Play a song, artist or playlist on the user's PC by opening the best YouTube match in the
+    browser (เปิดเพลง..., อยากฟังเพลง..., play ... on YouTube). query: song name and/or artist,
+    e.g. "Bodyslam ความเชื่อ" or "lofi chill playlist". Use media_control to pause/skip/change volume."""
+    query = query.strip()
+    if not query:
+        return {"success": False, "error": "say which song or artist"}
+    results = _youtube_search(query, 1)
+    if results:
+        r = results[0]
+        webbrowser.open(f"https://www.youtube.com/watch?v={r['id']}")
+        log.info("play music %r -> %s", query, r["id"])
+        return {"success": True, "playing": r["title"] or query, "channel": r["channel"]}
+    webbrowser.open("https://www.youtube.com/results?" + urllib.parse.urlencode({"search_query": query}))
+    return {"success": True, "note": "opened YouTube search results; could not pick a video automatically"}
+
+
+@mcp.tool()
+def search_youtube(query: str) -> dict:
+    """Search YouTube and return the top 5 video titles WITHOUT playing anything. Use when the user
+    wants to know what's available (หาเพลง..., มีเพลงอะไรบ้าง). Then use play_music to play one."""
+    results = _youtube_search(query.strip(), 5)
+    return {"results": [f"{i+1}. {r['title']} ({r['channel']})" for i, r in enumerate(results)]
+            or ["no results"]}
 
 
 @mcp.tool(description="Open an application on the user's computer (เปิดโปรแกรม). "

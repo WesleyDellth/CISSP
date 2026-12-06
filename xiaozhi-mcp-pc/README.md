@@ -6,6 +6,8 @@ Lets your Xiaozhi assistant do things on your Windows PC by voice.
 |---|---|
 | "คอมเป็นยังไงบ้าง" / "How is my PC?" | `get_pc_status`: CPU, RAM, disk, battery |
 | "หยุดเพลง", "เพลงถัดไป", "เพิ่มเสียงคอม" | `media_control`: play/pause, next, previous, volume, mute |
+| "เปิดเพลง Bodyslam ความเชื่อ", "อยากฟังเพลงชิลๆ" | `play_music`: finds the best YouTube match and plays it in your browser |
+| "หาเพลงของ Three Man Down ให้หน่อย" | `search_youtube`: reads out the top 5 results without playing |
 | "เปิด YouTube" | `open_website` |
 | "เปิด Notepad" / "เปิด Spotify" | `open_app` (only apps in the `APPS` list in `pc_tools.py`) |
 | "ล็อกคอม" | `lock_pc` |
@@ -23,7 +25,7 @@ There is deliberately no shutdown, file delete or "run any command" tool.
 5. Double-click **`start.bat`**. The first run installs the packages, which takes about a minute.
    Wait until it shows `Connected to Xiaozhi MCP endpoint`.
 6. In the console, click the refresh icon next to **Endpoint Status**. It should show **Connected**,
-   and the tool list should show all 8 tools (`get_pc_status`, `media_control`, ...).
+   and the tool list should show all 10 tools (`get_pc_status`, `media_control`, ...).
 7. Restart the board, then ask explicitly the first time: "ใช้เครื่องมือเช็คสถานะคอมให้หน่อย"
    ("Use the PC status tool"). Check **History** in the console: a real tool call shows real
    numbers from your PC. If the model just makes up an answer, the tool wasn't called.
@@ -38,3 +40,11 @@ type `shell:startup`, and put a shortcut to `start.bat` in that folder.
 
 Edit `APPS` in `pc_tools.py`, e.g. `"line": r"C:\Users\<you>\AppData\Local\LINE\bin\LineLauncher.exe"`,
 then restart `start.bat`.
+
+## Music tips
+
+- Music plays on the PC, not on the board. Use the PC speakers or a Bluetooth speaker.
+- "หยุดเพลง", "เพลงถัดไป" and "เพิ่มเสียงคอม" control the YouTube tab through the media keys.
+- The first time, the browser may block autoplay. Click play once on youtube.com, and after that
+  it usually starts by itself.
+- If YouTube changes its page and no video is picked, the tool opens the search results instead.
