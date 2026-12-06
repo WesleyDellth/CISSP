@@ -59,8 +59,14 @@ async def run_once(url):
 
 async def main():
     url = os.environ.get("MCP_ENDPOINT", "").strip()
-    if not url.startswith(("ws://", "wss://")):
+    if not url.startswith(("ws://", "wss://")) or "PASTE_YOUR_TOKEN_HERE" in url:
         log.error("Put your endpoint in .env as: MCP_ENDPOINT=wss://api.xiaozhi.me/mcp/?token=...")
+        sys.exit(1)
+    # Show a masked version so the user can check the right token was read.
+    base, _, token = url.partition("token=")
+    log.info("Using endpoint %stoken=%s...%s (token length %d)", base, token[:6], token[-6:], len(token))
+    if url.count("wss://") > 1 or " " in url or not token:
+        log.error("The endpoint in .env looks wrong (pasted twice, has spaces, or no token). Fix .env.")
         sys.exit(1)
     delay = 1
     while True:
