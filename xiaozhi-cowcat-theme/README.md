@@ -3,13 +3,15 @@
 Settings for **Xiaozhi AI Customization → Step 2: Theme Design**.
 
 ## Wake Word Config
-Preset Wake Word, then pick one (e.g. Jarvis or 你好小智).
+Preset Wake Word, then pick an English one (e.g. Jarvis).
 
 ## Font Config
-- Custom Fonts, then upload `MaleeThai-Regular.ttf`. If a size is asked, use **20 px**.
+- Custom Fonts, then upload `Mali-Regular.ttf`. If a size is asked, use **20 px**.
 - Hide Subtitle: **off** (so you can see Malee's replies).
-- The font is Mali (Thai and English, a rounded and friendly style) plus the Chinese characters the
-  firmware uses for its status words (待命, 聆听中 ...), so nothing shows as empty boxes.
+- The font is Mali: Thai and English only, in a rounded and friendly style. It has no Chinese.
+- **Rebuild the firmware in English first** (Firmware Builder: board `zhengchen-cam`, language
+  American English). The current firmware writes its status words in Chinese, and without a Chinese
+  font they would show as blanks. In English they read Standby / Listening... / Speaking...
 - The board can't stack two Thai marks above one letter (for example the ่ in ที่), so they may overlap.
   That's a limit of the display library, not of the font.
 
@@ -31,4 +33,4 @@ If you'd rather use plain colours: Light `#FFF8EC` with text `#2B2B33`, Dark `#1
 
 `theme_preview.png` shows roughly how it looks on the screen.
 
-Fonts: Mali and Noto Sans SC, both under the SIL Open Font License 1.1.
+Font: Mali, SIL Open Font License 1.1.
