@@ -1,14 +1,15 @@
 """Generate a 21-emotion pixel 'cow cat' (แมววัว) emoji set for Xiaozhi.
 
-Usage: python3 make_emoji.py <out_dir> <preview.png>
-Each emotion is a 64x64 transparent PNG named after Xiaozhi's emotion key.
+Usage: python3 make_emoji.py <out_dir> <preview.png> [scale]
+Each emotion is a (16*scale)px square transparent PNG, named NN_<emotion>.png
+in the order of the upload slots in the Xiaozhi customization tool.
 """
 from PIL import Image
 import os, sys
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
-S = 4  # 16x16 grid -> 64x64
+S = int(sys.argv[3]) if len(sys.argv) > 3 else 4  # 16x16 grid -> 16*S px
 
 PAL = {
     'K': (20, 20, 28, 255),     # outline
@@ -102,13 +103,13 @@ def render(name):
 
 names = list(F)
 imgs = [render(n) for n in names]
-for n, im in zip(names, imgs):
-    im.save(os.path.join(OUT, f"{n}.png"))
+for i, (n, im) in enumerate(zip(names, imgs), 1):
+    im.save(os.path.join(OUT, f"{i:02d}_{n}.png"))
 
 cols = 7
 rows = (len(imgs)+cols-1)//cols
 sheet = Image.new("RGBA", (cols*144, rows*144), (18, 28, 60, 255))
 for i, im in enumerate(imgs):
-    sheet.alpha_composite(im.resize((128, 128), Image.NEAREST), ((i % cols)*144+8, (i//cols)*144+8))
+    sheet.alpha_composite(im.resize((128, 128), Image.NEAREST if im.width <= 128 else Image.LANCZOS), ((i % cols)*144+8, (i//cols)*144+8))
 sheet.save(sys.argv[2])
 print(len(names), "emotions")
